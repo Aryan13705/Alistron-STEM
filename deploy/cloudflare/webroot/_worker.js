@@ -8,7 +8,7 @@
 // (Settings -> Environment variables) for production and preview:
 //   RESEND_API_KEY    - Resend API key (required; without it the form tells
 //                       visitors to email us directly instead of losing enquiries)
-//   RESEND_FROM_EMAIL - sender on a domain verified in Resend, e.g. website@alistron.in
+//   RESEND_FROM_EMAIL - sender on a domain verified in Resend, e.g. noreply@alistron.in
 //                       (onboarding@resend.dev only delivers to the Resend account owner)
 //   RESEND_TO_EMAIL   - recipient inbox, defaults to contact@alistron.in
 

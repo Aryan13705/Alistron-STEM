@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import ContactForm from "@/components/ContactForm";
 import { Mail, Phone, ShieldCheck, Clock } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contact & Enquiries | ALISTRON Bionics & STEM",
-  description: "Reach Alistron for school STEM lab setup proposals, Bionics research collaboration, or general technical enquiries.",
-};
+export const metadata = pageMetadata({
+  title: "Contact Alistron | Robotics & STEM Lab Proposal for Your School",
+  description:
+    "Request a robotics or STEM lab proposal for your school, book an Arduino or robotics workshop, or discuss a robotics or IoT development project with Alistron.",
+  path: "/contact/",
+  keywords: ["robotics lab proposal", "book robotics workshop", "STEM lab quote"],
+});
 
 export default function ContactPage() {
   return (

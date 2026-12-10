@@ -2,15 +2,43 @@ import Link from "next/link";
 import { GraduationCap, Wrench, Cpu, Users, ArrowRight, ShieldCheck, Sparkles, BookOpen, Layers } from "lucide-react";
 import { STEMWorkflowDiagram } from "@/components/Diagrams";
 import EventGrid from "@/components/EventGrid";
+import { ORGANIZATION_ID, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Alistron STEM | School STEM Labs, Arduino & Robotics Training",
-  description: "Practical STEM lab planning, Arduino workshops, robotics curriculum, and teacher training for K-12 schools. Setup proceeds following school assessment and approval.",
+export const metadata = pageMetadata({
+  title: "Robotics & STEM Labs for Schools | Arduino & Robotics Training | Alistron STEM",
+  description:
+    "Alistron STEM plans and sets up robotics and STEM labs for schools in India, with Arduino and robotics workshops, a hands-on robotics curriculum and teacher training.",
+  path: "/stem/",
+  keywords: ["robotics lab for schools", "STEM lab setup", "school robotics curriculum", "robotics kits for schools", "coding and robotics for students", "STEM lab India"],
+});
+
+const stemServiceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Robotics and STEM lab setup for schools",
+  serviceType: "School robotics and STEM lab setup",
+  url: `${SITE_URL}/stem/`,
+  provider: { "@id": ORGANIZATION_ID },
+  areaServed: { "@type": "Country", name: "India" },
+  audience: { "@type": "EducationalAudience", educationalRole: "school" },
+  description:
+    "Needs assessment, lab planning and setup of robotics and STEM labs for schools, with Arduino and robotics workshops, a hands-on curriculum and teacher training.",
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Alistron STEM programmes",
+    itemListElement: [
+      "Robotics and STEM lab planning and setup",
+      "Arduino and robotics workshops for students",
+      "Robotics curriculum for schools",
+      "STEM teacher training",
+    ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+  },
 };
 
 export default function STEMPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(stemServiceJsonLd)} />
       {/* Hero Header */}
       <section
         style={{
@@ -26,7 +54,7 @@ export default function STEMPage() {
               <GraduationCap size={14} /> Division B • School STEM Infrastructure
             </span>
             <h1 style={{ fontSize: "clamp(2.25rem, 4vw + 1rem, 3.5rem)", marginBottom: "1.25rem" }}>
-              Alistron STEM Education
+              Robotics &amp; STEM Labs for Schools
             </h1>
             <p style={{ fontSize: "1.2rem", color: "var(--color-slate-700)", lineHeight: 1.6, marginBottom: "1.75rem" }}>
               Transforming school science labs into hands-on engineering hubs through customized lab planning, Arduino hardware training, robotics workshops, and comprehensive teacher mentorship.

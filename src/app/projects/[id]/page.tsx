@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { withBasePath } from "@/lib/basePath";
+import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { PROJECTS_DATA } from "@/data/projects";
 import {
@@ -38,10 +39,12 @@ export async function generateMetadata({ params }: ProjectPageProps) {
     };
   }
 
-  return {
-    title: `${project.title} | ${project.category} | ALISTRON`,
+  return pageMetadata({
+    title: `${project.title} | ${project.category} Development | Alistron`,
     description: project.overview || project.description,
-  };
+    path: `/projects/${project.id}/`,
+    keywords: [project.title, project.category],
+  });
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
@@ -57,6 +60,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(breadcrumbJsonLd([["Projects", "/projects/"], [project.title, `/projects/${project.id}/`]]))}
+      />
       {/* Top Header / Hero */}
       <section
         style={{

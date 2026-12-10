@@ -2,12 +2,15 @@ import React from "react";
 import Link from "next/link";
 import { GraduationCap, ArrowRight } from "lucide-react";
 import EventGrid from "@/components/EventGrid";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Events, Workshops & School Outreach | ALISTRON STEM",
+export const metadata = pageMetadata({
+  title: "Robotics & Arduino Workshops for Schools | Alistron Events",
   description:
-    "Explore Alistron's practical robotics workshops, Arduino computing sessions, and school outreach initiatives including Ardubotics, Algo 2 Arduino, and STEM Training.",
-};
+    "Alistron's hands-on robotics workshops, Arduino coding sessions and STEM teacher training for schools, including Ardubotics, Algo 2 Arduino and Kendriya Vidyalaya STEM training.",
+  path: "/events/",
+  keywords: ["robotics workshop for school students", "Arduino workshop", "STEM training for teachers", "school outreach"],
+});
 
 export default function EventsPage() {
   return (

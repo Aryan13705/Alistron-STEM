@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { withBasePath } from "@/lib/basePath";
+import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ALISTRON_EVENTS } from "@/data/events";
 import {
@@ -37,11 +38,12 @@ export async function generateMetadata({ params }: EventDetailPageProps) {
     };
   }
 
-  return {
-    title: `${event.name} | Events & Outreach | ALISTRON`,
+  return pageMetadata({
+    title: `${event.name} | Robotics & STEM Workshop | Alistron`,
     description: event.shortDescription,
-    alternates: { canonical: `/events/${event.slug}/` },
-  };
+    path: `/events/${event.slug}/`,
+    keywords: [event.name, "robotics workshop", "STEM workshop for schools"],
+  });
 }
 
 export default async function EventDetailPage({ params }: EventDetailPageProps) {
@@ -56,6 +58,10 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(breadcrumbJsonLd([["Events", "/events/"], [event.name, `/events/${event.slug}/`]]))}
+      />
       {/* Top Breadcrumb & Hero */}
       <section
         style={{

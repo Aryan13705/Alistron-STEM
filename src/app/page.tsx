@@ -20,9 +20,9 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-inner">
           <div className="hero-copy">
-            <span className="hero-eyebrow">Engineering Human Potential</span>
+            <h1 className="hero-eyebrow">Robotics &amp; STEM labs for schools · Robotics &amp; IoT development</h1>
 
-            <h1 className="hero-title">Engineering a Smarter Future.</h1>
+            <p className="hero-title">Engineering a Smarter Future.</p>
 
             <p className="hero-lede">
               Bringing together emerging assistive technology and practical STEM education to turn engineering ideas into meaningful real-world possibilities.
@@ -39,8 +39,9 @@ export default function Home() {
 
             <ul className="hero-meta">
               <li>MSME / Udyam registered</li>
+              <li>Robotics &amp; STEM labs for schools</li>
+              <li>Robotics &amp; IoT development</li>
               <li>Bionics research</li>
-              <li>STEM labs for schools</li>
             </ul>
           </div>
 

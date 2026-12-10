@@ -48,11 +48,17 @@ file. No Node.js app is needed on the server.
    | Key | Value |
    | --- | --- |
    | `RESEND_API_KEY` | API key from [resend.com](https://resend.com) |
-   | `RESEND_FROM_EMAIL` | A sender on a domain verified in Resend, e.g. `website@alistron.in` |
+   | `RESEND_FROM_EMAIL` | A sender on a domain verified in Resend, e.g. `noreply@alistron.in` |
    | `RESEND_TO_EMAIL` | Inbox that receives enquiries (defaults to `contact@alistron.in`) |
 
    The domain's PHP version must be 7.4 or newer (Plesk: **PHP Settings**). It
    is usually on by default.
+
+   **Email sending**: in Plesk, **Scheduled Tasks → Add Task → Run a PHP script**,
+   script path `httpdocs/api/contact.php`, run **every minute** (cron `* * * * *`).
+   It sends the queued emails, so the form answers instantly. HelioHost runs PHP
+   under mod_fcgid, which can't reply before sending; without this task each
+   enquiry waits on Resend before the visitor sees a reply.
 
 4. **Domains**: add `www.alistron.in` as an alias of `alistron.in` in Plesk (or point
    both DNS records at HelioHost). `.htaccess` 301-redirects `www` to `alistron.in`.
@@ -117,7 +123,7 @@ different endpoint, set `NEXT_PUBLIC_CONTACT_ENDPOINT` when building.
    | Variable | Value |
    | --- | --- |
    | `RESEND_API_KEY` | API key from [resend.com](https://resend.com) |
-   | `RESEND_FROM_EMAIL` | A sender on a domain verified in Resend, e.g. `website@alistron.in` |
+   | `RESEND_FROM_EMAIL` | A sender on a domain verified in Resend, e.g. `noreply@alistron.in` |
    | `RESEND_TO_EMAIL` | Inbox that receives enquiries (defaults to `contact@alistron.in`) |
 
    Without a valid key the form doesn't pretend to succeed: it asks visitors to email

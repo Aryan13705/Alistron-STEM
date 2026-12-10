@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { Mail, ArrowLeft } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Privacy Policy | ALISTRON",
-  description: "Alistron privacy policy detailing enquiry data handling, email infrastructure, and user privacy rights.",
-};
+export const metadata = pageMetadata({
+  title: "Privacy Policy | Alistron",
+  description:
+    "How Alistron handles the information you send through the enquiry form, how it is stored, and your privacy rights.",
+  path: "/privacy/",
+  keywords: [],
+});
 
 export default function PrivacyPage() {
   return (

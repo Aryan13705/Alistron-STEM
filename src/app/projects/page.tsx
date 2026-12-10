@@ -1,14 +1,31 @@
 import Link from "next/link";
 import ProjectGrid from "@/components/ProjectGrid";
+import { ORGANIZATION_ID, SITE_URL, jsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "IoT Systems & Telemetry Portfolio | ALISTRON",
-  description: "Browse Alistron IoT projects, Wireless Environmental Telemetry, Smart Water Management, and Connected Infrastructure systems.",
+export const metadata = pageMetadata({
+  title: "Robotics, IoT & Embedded Systems Development Projects | Alistron",
+  description:
+    "Robotics, IoT and embedded systems developed by Alistron: wireless environmental sensing, smart irrigation, smart water management, wearable health and flood monitoring.",
+  path: "/projects/",
+  keywords: ["IoT projects", "embedded systems projects", "smart irrigation system", "LoRa environmental monitoring", "robotics projects"],
+});
+
+const developmentServiceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Robotics, IoT and embedded systems development",
+  serviceType: "Robotics and IoT product development",
+  url: `${SITE_URL}/projects/`,
+  provider: { "@id": ORGANIZATION_ID },
+  areaServed: { "@type": "Country", name: "India" },
+  description:
+    "Design and development of connected hardware: wireless sensing, smart irrigation and water management, wearables and monitoring systems.",
 };
 
 export default function ProjectsPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(developmentServiceJsonLd)} />
       <section
         style={{
           background: "var(--color-slate-50)",
@@ -20,10 +37,10 @@ export default function ProjectsPage() {
         <div className="container">
           <div style={{ maxWidth: "800px", margin: "0 auto", textAlign: "center" }}>
             <span className="badge badge-parent" style={{ marginBottom: "1rem" }}>
-              IoT & Hardware Portfolio
+              Robotics, IoT &amp; Hardware Development
             </span>
             <h1 style={{ fontSize: "clamp(2.25rem, 4vw + 1rem, 3.5rem)", marginBottom: "1.25rem" }}>
-              IoT Systems & Telemetry Blueprints
+              Robotics, IoT &amp; Embedded Systems Projects
             </h1>
             <p style={{ fontSize: "1.15rem", color: "var(--color-slate-700)", lineHeight: 1.6 }}>
               Explore our connected hardware prototypes, long-range wireless telemetry nodes, smart water distribution monitors, and environmental wearable systems. For robotics workshops and school outreach, visit our dedicated <Link href="/events" style={{ color: "var(--stem-primary)", fontWeight: 600, textDecoration: "underline" }}>Events & Workshops</Link> section.

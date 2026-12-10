@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Send, Check, AlertCircle, Loader2, GraduationCap, Cpu, HelpCircle } from "lucide-react";
+import { Send, Check, AlertCircle, Loader2 } from "lucide-react";
 import { withBasePath } from "@/lib/basePath";
 
 // Static hosts without a backend (GitHub Pages) post to the HelioHost endpoint instead.
 const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || withBasePath("/api/contact");
+// Give up instead of leaving the button spinning if the server never answers.
+const SUBMIT_TIMEOUT_MS = 45000;
 
 export default function ContactForm({ initialType }: { initialType?: "school" | "neurotech" | "general" }) {
   const searchParams = useSearchParams();
-  const queryType = searchParams.get("type") as "school" | "neurotech" | "general" | null;
-  const activeType = (queryType && ["school", "neurotech", "general"].includes(queryType)) ? queryType : (initialType || "school");
-
-  const [selectedType, setSelectedType] = useState<"school" | "neurotech" | "general" | null>(null);
-  const enquiryType = selectedType || activeType;
+  // One form for every kind of enquiry. Links from other pages may add
+  // ?type=school|neurotech; it only tags the email subject for the inbox.
+  const queryType = searchParams.get("type");
+  const enquiryType = queryType === "school" || queryType === "neurotech" ? queryType : initialType || "general";
 
   const [formData, setFormData] = useState({
     name: "",
@@ -27,6 +28,15 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
 
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [confirmationQueued, setConfirmationQueued] = useState(false);
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  // The result notice sits above the fields; bring it into view after submitting.
+  useEffect(() => {
+    if (status === "success" || status === "error") {
+      noticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,9 +56,13 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
     setStatus("submitting");
     setErrorMessage("");
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
+
     try {
       const res = await fetch(CONTACT_ENDPOINT, {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.name,
@@ -67,6 +81,7 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
         throw new Error(data.error || "We couldn't send your enquiry right now. Please email us at contact@alistron.in and we'll get back to you.");
       }
 
+      setConfirmationQueued(Boolean(data.confirmationQueued));
       setStatus("success");
       setFormData({
         name: "",
@@ -79,20 +94,16 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
     } catch (err: unknown) {
       setStatus("error");
       setErrorMessage(
-        err instanceof TypeError
+        err instanceof DOMException && err.name === "AbortError"
+          ? "This is taking too long. Please try again, or email us at contact@alistron.in."
+          : err instanceof TypeError
           ? "Network error. Please check your connection, or email us at contact@alistron.in."
           : (err instanceof Error && err.message) || "Something went wrong. Please email us at contact@alistron.in."
       );
+    } finally {
+      clearTimeout(timeout);
     }
   };
-
-  const buttonClass = "btn " + (
-    enquiryType === "neurotech"
-      ? "btn-neuro"
-      : enquiryType === "school"
-      ? "btn-stem"
-      : "btn-primary-navy"
-  ) + " btn-lg";
 
   return (
     <div
@@ -108,85 +119,10 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
         Send an Enquiry
       </h3>
       <p style={{ color: "var(--color-slate-600)", fontSize: "0.925rem", marginBottom: "1.75rem" }}>
-        Select your enquiry path to reach the relevant Alistron representative directly.
+        One form for everything: school robotics &amp; STEM labs, workshops, robotics &amp; IoT development, bionics, or any other question. We&apos;ll route it to the right person.
       </p>
 
-      {/* Selector Pills */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-          gap: "0.75rem",
-          marginBottom: "2rem",
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setSelectedType("school")}
-          style={{
-            padding: "0.875rem 1rem",
-            borderRadius: "var(--radius-md)",
-            border: enquiryType === "school" ? "2px solid var(--stem-primary)" : "1px solid var(--color-slate-200)",
-            backgroundColor: enquiryType === "school" ? "var(--stem-bg-subtle)" : "var(--color-slate-50)",
-            color: enquiryType === "school" ? "var(--stem-primary)" : "var(--color-slate-700)",
-            fontWeight: 700,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.5rem",
-            transition: "all 0.2s ease",
-          }}
-        >
-          <GraduationCap size={18} /> STEM Lab Setup
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSelectedType("neurotech")}
-          style={{
-            padding: "0.875rem 1rem",
-            borderRadius: "var(--radius-md)",
-            border: enquiryType === "neurotech" ? "2px solid var(--neuro-primary)" : "1px solid var(--color-slate-200)",
-            backgroundColor: enquiryType === "neurotech" ? "var(--neuro-bg-subtle)" : "var(--color-slate-50)",
-            color: enquiryType === "neurotech" ? "var(--neuro-primary)" : "var(--color-slate-700)",
-            fontWeight: 700,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.5rem",
-            transition: "all 0.2s ease",
-          }}
-        >
-          <Cpu size={18} /> Bionics Collaboration
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSelectedType("general")}
-          style={{
-            padding: "0.875rem 1rem",
-            borderRadius: "var(--radius-md)",
-            border: enquiryType === "general" ? "2px solid var(--color-navy-900)" : "1px solid var(--color-slate-200)",
-            backgroundColor: enquiryType === "general" ? "var(--color-slate-100)" : "var(--color-slate-50)",
-            color: enquiryType === "general" ? "var(--color-navy-900)" : "var(--color-slate-700)",
-            fontWeight: 700,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.5rem",
-            transition: "all 0.2s ease",
-          }}
-        >
-          <HelpCircle size={18} /> General Contact
-        </button>
-      </div>
-
+      <div ref={noticeRef} aria-live="polite">
       {/* Success Notification */}
       {status === "success" && (
         <div
@@ -208,6 +144,7 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
             </h4>
             <p style={{ color: "#166534", fontSize: "0.875rem", margin: 0 }}>
               Thank you for reaching out to Alistron. Our team has received your enquiry and will respond to your provided email address shortly.
+              {confirmationQueued && " You will receive an email confirmation shortly."}
             </p>
           </div>
         </div>
@@ -231,6 +168,7 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
           <p role="alert" style={{ color: "#991B1B", fontSize: "0.875rem", margin: 0 }}>{errorMessage}</p>
         </div>
       )}
+      </div>
 
       {/* Form Elements */}
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
@@ -258,7 +196,7 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
             id="form-name"
             type="text"
             required
-            placeholder="e.g. Dr. Ramesh Kumar / Principal Sharma"
+            placeholder="Your full name"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             style={{
@@ -278,13 +216,13 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
             htmlFor="form-email"
             style={{ display: "block", fontSize: "0.875rem", fontWeight: 600, color: "var(--color-slate-800)", marginBottom: "0.375rem" }}
           >
-            Work / Institutional Email <span style={{ color: "#DC2626" }}>*</span>
+            Email Address <span style={{ color: "#DC2626" }}>*</span>
           </label>
           <input
             id="form-email"
             type="email"
             required
-            placeholder="e.g. principal@school.edu.in or researcher@lab.org"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             style={{
@@ -304,18 +242,12 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
             htmlFor="form-org"
             style={{ display: "block", fontSize: "0.875rem", fontWeight: 600, color: "var(--color-slate-800)", marginBottom: "0.375rem" }}
           >
-            School / Institution / Phone Number
+            Organisation / Phone Number <span style={{ color: "var(--color-slate-500)", fontWeight: 400 }}>(optional)</span>
           </label>
           <input
             id="form-org"
             type="text"
-            placeholder={
-              enquiryType === "school"
-                ? "e.g. Modern Public School, New Delhi"
-                : enquiryType === "neurotech"
-                ? "e.g. Neural Systems Research Lab"
-                : "Organization or phone number"
-            }
+            placeholder="School, company or institution, and/or phone number"
             value={formData.orgPhone}
             onChange={(e) => setFormData({ ...formData, orgPhone: e.target.value })}
             style={{
@@ -335,19 +267,13 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
             htmlFor="form-message"
             style={{ display: "block", fontSize: "0.875rem", fontWeight: 600, color: "var(--color-slate-800)", marginBottom: "0.375rem" }}
           >
-            Enquiry Details <span style={{ color: "#DC2626" }}>*</span>
+            How can we help? <span style={{ color: "#DC2626" }}>*</span>
           </label>
           <textarea
             id="form-message"
             required
             rows={5}
-            placeholder={
-              enquiryType === "school"
-                ? "Describe your school grade levels, student cohort size, and interest in STEM lab planning or Arduino workshops..."
-                : enquiryType === "neurotech"
-                ? "Outline your technical collaboration interests, signal processing focus, or research queries..."
-                : "How can Alistron assist you?"
-            }
+            placeholder="Tell us what you need: a robotics or STEM lab for your school, a workshop, a development project, a collaboration, or anything else."
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
             style={{
@@ -357,6 +283,7 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
               border: "1px solid var(--color-slate-300)",
               fontSize: "0.95rem",
               backgroundColor: "var(--color-white)",
+              fontFamily: "inherit",
               resize: "vertical",
             }}
           />
@@ -381,16 +308,16 @@ export default function ContactForm({ initialType }: { initialType?: "school" | 
         <button
           type="submit"
           disabled={status === "submitting"}
-          className={buttonClass}
+          className="btn btn-brand btn-lg"
           style={{ width: "100%", marginTop: "0.5rem" }}
         >
           {status === "submitting" ? (
             <>
-              <Loader2 size={18} className="animate-spin" /> Transmitting Enquiry...
+              <Loader2 size={18} className="animate-spin" /> Sending…
             </>
           ) : (
             <>
-              <Send size={18} /> Send {enquiryType === "school" ? "STEM Lab" : enquiryType === "neurotech" ? "Bionics" : "General"} Enquiry
+              <Send size={18} /> Send Enquiry
             </>
           )}
         </button>

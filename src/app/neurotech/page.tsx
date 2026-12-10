@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { Cpu, Activity, Zap, Layers, AlertCircle, ArrowRight, ShieldCheck, Brain, Radio } from "lucide-react";
 import { NeuroTechArchitectureDiagram } from "@/components/Diagrams";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Alistron Bionics | Biosignal Research & Assistive Interfaces",
-  description: "Exploring brain-computer interfaces (BCI), surface EMG decoding, EEG signal processing, and haptic feedback for non-invasive assistive technology.",
-};
+export const metadata = pageMetadata({
+  title: "Alistron Bionics | Prosthetics, EMG & Brain-Computer Interface Research",
+  description:
+    "Alistron Bionics develops non-invasive assistive technology: surface EMG decoding for prosthetics, EEG signal processing, brain-computer interfaces and haptic feedback.",
+  path: "/neurotech/",
+  keywords: ["bionic prosthetics", "EMG prosthetic hand", "brain-computer interface", "EEG signal processing", "neurotechnology India"],
+});
 
 export default function NeuroTechPage() {
   return (

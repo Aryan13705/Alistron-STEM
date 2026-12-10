@@ -3,13 +3,19 @@
 # The site is a static Next.js export (trailingSlash: true, so every page is
 # <route>/index.html). The only dynamic part is the contact form, handled by
 # api/contact.php. Every block is wrapped in <IfModule> so a missing module
-# degrades gracefully instead of returning a 500.
+# degrades gracefully instead of returning a 500. Options/DirectorySlash are
+# left to the server defaults: shared hosts often disallow overriding them, and
+# a disallowed directive returns a 500 for the whole site.
 
-Options -Indexes -MultiViews
 DirectoryIndex index.html
-DirectorySlash On
 AddDefaultCharset utf-8
 ErrorDocument 404 /404.html
+
+# Plesk can leave Phusion Passenger attached after Node.js is disabled; it then
+# grabs every URL that isn't a file (404s, /about without a slash) and fails.
+<IfModule mod_passenger.c>
+  PassengerEnabled off
+</IfModule>
 
 # Never serve .htaccess / .htpasswd (Plesk's default config also blocks these).
 <IfModule mod_authz_core.c>
@@ -54,8 +60,8 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-  # Only sent over HTTPS (browsers ignore it on HTTP anyway).
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+  # HSTS comes from Plesk (SSL/TLS Certificates -> HSTS); setting it here too
+  # would send the header twice.
 </IfModule>
 
 # Caching: hashed build assets are immutable; images/icons cache for 30 days;

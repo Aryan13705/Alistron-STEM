@@ -2,11 +2,15 @@ import Link from "next/link";
 import { Cpu, GraduationCap, Target, Eye, ArrowRight } from "lucide-react";
 import JourneyTimeline from "@/components/JourneyTimeline";
 import TeamSection from "@/components/TeamSection";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "About ALISTRON | Mission, Vision & Parent Brand Structure",
-  description: "Learn about Alistron mission to bridge frontier Bionics research with accessible school STEM education infrastructure.",
-};
+export const metadata = pageMetadata({
+  title: "About Alistron | Robotics, STEM Education & Bionics Company in India",
+  description:
+    "Alistron is an Indian engineering company that builds robotics and STEM labs for schools and develops robotics, IoT and bionics technology. Learn about our mission and team.",
+  path: "/about/",
+  keywords: ["about Alistron", "robotics company India", "STEM education company"],
+});
 
 export default function AboutPage() {
   return (
