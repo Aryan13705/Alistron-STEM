@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { Mail, ArrowLeft } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Privacy Policy | ALISTRON",
-  description: "Alistron privacy policy detailing enquiry data handling, email infrastructure, and user privacy rights.",
-};
+export const metadata = pageMetadata({
+  title: "Privacy Policy | Alistron",
+  description:
+    "How Alistron handles the information you send through the enquiry form, how it is stored, and your privacy rights.",
+  path: "/privacy/",
+  keywords: [],
+});
 
 export default function PrivacyPage() {
   return (
     <>
       <section
         style={{
-          background: "linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)",
+          background: "var(--color-slate-50)",
           paddingTop: "5rem",
           paddingBottom: "3.5rem",
           borderBottom: "1px solid var(--color-slate-200)",
@@ -28,7 +32,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p style={{ color: "var(--color-slate-600)", fontSize: "0.95rem" }}>
-            Last Updated: October 2026 • MSME / Udyam Registered Venture • Domain: <strong>https://alistron.in</strong>
+            Last Updated: October 2026 • MSME / Udyam Registered Venture
           </p>
         </div>
       </section>
@@ -41,7 +45,7 @@ export default function PrivacyPage() {
                 1. Overview & Commitment
               </h3>
               <p style={{ color: "var(--color-slate-700)", lineHeight: 1.6 }}>
-                ALISTRON (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the website <strong>https://alistron.in</strong>. We respect your personal privacy and are committed to protecting the information you share when inquiring about our NeuroTech research or STEM laboratory services.
+                ALISTRON (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the website <strong>https://alistron.in</strong>. We respect your personal privacy and are committed to protecting the information you share when inquiring about our Bionics research or STEM laboratory services.
               </p>
             </div>
 
@@ -56,7 +60,7 @@ export default function PrivacyPage() {
                 <li>Full Name</li>
                 <li>Work or Institutional Email Address</li>
                 <li>School / Organization Name or Phone Number</li>
-                <li>Selected Enquiry Category (STEM Lab, NeuroTech, or General)</li>
+                <li>Selected Enquiry Category (STEM Lab, Bionics, or General)</li>
                 <li>Detailed message contents and privacy consent checkbox confirmation</li>
               </ul>
             </div>
